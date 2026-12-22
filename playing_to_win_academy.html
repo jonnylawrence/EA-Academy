@@ -1,0 +1,244 @@
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Playing to Win — Strategy Academy</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;900&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7fafc;--tx:#0f172a;--t2:#334155;--mu:#64748b;--a1:#2563eb;--a2:#14b8a6;--a3:#f97316;--ok:#16a34a;--no:#dc2626}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);font-family:'DM Sans',sans-serif;color:var(--tx);overflow:hidden}
+.deck{position:relative;width:100vw;height:100vh}
+.slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.97);transition:.6s;pointer-events:none;overflow-y:auto;padding:24px 20px 100px}
+.slide.active{opacity:1;transform:none;pointer-events:all}
+.content{width:100%;max-width:1150px;margin:auto;position:relative;z-index:2}
+.mesh{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(80px);animation:fl 16s ease-in-out infinite}
+@keyframes fl{50%{transform:translate(40px,-30px) scale(1.08)}}
+@keyframes bob{50%{transform:translateY(-12px)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+h1,h2{font-family:'DM Serif Display',serif;font-weight:400;margin:.1em 0 .4em;line-height:1.08}
+h1{font-size:clamp(2.4rem,5.5vw,4.8rem)}h2{font-size:clamp(1.9rem,3.6vw,3rem)}h3{margin:0 0 8px;font-size:1.25rem}
+.lab{letter-spacing:.14em;text-transform:uppercase;color:var(--mu);font-size:.78rem;font-weight:700;margin:0 0 6px}
+p{color:var(--t2);line-height:1.55;font-size:1.05rem;margin:.4em 0}
+.card{background:rgba(255,255,255,.9);border:1px solid rgba(15,23,42,.08);border-radius:22px;box-shadow:0 16px 40px rgba(15,23,42,.08);padding:24px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.g2f{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:center}
+@media(max-width:800px){.g2,.g3,.g2f{grid-template-columns:1fr}}
+.center{text-align:center}.badge{display:inline-block;padding:9px 18px;border-radius:999px;background:#fff;border:1px solid rgba(15,23,42,.08);box-shadow:0 8px 24px rgba(15,23,42,.06);font-weight:700;font-size:.85rem;color:var(--t2)}
+
+.nav{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;z-index:100;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);padding:8px 18px;border-radius:40px;border:1px solid rgba(15,23,42,.08);box-shadow:0 10px 30px rgba(15,23,42,.1)}
+.nb{width:38px;height:38px;border:0;background:rgba(37,99,235,.1);color:var(--a1);border-radius:50%;font-size:1.3rem;cursor:pointer}
+.dots{display:flex;gap:7px}.dot{width:9px;height:9px;border-radius:50%;background:rgba(15,23,42,.15);cursor:pointer;transition:.3s}.dot.active{background:var(--a1);transform:scale(1.35)}
+.cnt{font-size:.85rem;color:var(--mu);min-width:44px;text-align:center}
+#prog{position:fixed;top:0;left:0;height:4px;background:linear-gradient(90deg,var(--a1),var(--a2));z-index:200;transition:width .4s}
+.btn{border:0;border-radius:12px;padding:10px 18px;font:700 .95rem 'DM Sans';cursor:pointer;background:var(--a1);color:#fff;transition:.2s}.btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(37,99,235,.3)}.btn.alt{background:#e2e8f0;color:var(--tx)}
+.chip{display:inline-block;padding:8px 14px;margin:4px;border-radius:999px;border:2px solid #cbd5e1;background:#fff;cursor:pointer;font-weight:700;font-size:.9rem;transition:.2s;color:var(--t2)}
+.chip:hover{border-color:var(--a1)}.chip.on{background:var(--a1);border-color:var(--a1);color:#fff}
+.chip.o3.on{background:var(--a3);border-color:var(--a3)}.chip.o2.on{background:var(--a2);border-color:var(--a2)}
+.flip{perspective:900px;cursor:pointer;height:210px}.fi{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}.flip.f .fi{transform:rotateY(180deg)}
+.ff,.fb{position:absolute;inset:0;backface-visibility:hidden;border-radius:22px;padding:22px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 16px 40px rgba(15,23,42,.1)}
+.ff{background:#fff;border:1px solid rgba(15,23,42,.08)}.fb{background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;transform:rotateY(180deg)}.fb p{color:#fff}
+.step{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:16px;background:#fff;border:2px solid transparent;margin:8px 0;cursor:pointer;box-shadow:0 8px 20px rgba(15,23,42,.06);transition:.25s}
+.step:hover{transform:translateX(6px)}.step.on{border-color:var(--a1);background:#eff6ff}.step .n{width:36px;height:36px;border-radius:50%;background:var(--a1);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;flex:none}
+.bar{height:14px;border-radius:99px;background:rgba(37,99,235,.1);overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a1),var(--a2));transition:width .5s}
+input[type=text],textarea,select{width:100%;padding:10px 12px;border:2px solid #cbd5e1;border-radius:12px;font:500 1rem 'DM Sans';margin:4px 0 10px;background:#fff}input:focus,textarea:focus{outline:0;border-color:var(--a1)}
+label.ck{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;cursor:pointer;color:var(--t2)}label.ck:hover{background:#eff6ff}
+.good{color:var(--ok);font-weight:700}.bad{color:var(--no);font-weight:700}
+.quad{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px;height:300px;position:relative}
+.quad div{border-radius:14px;padding:10px;font-size:.8rem;font-weight:700;color:var(--mu);position:relative}
+.q1{background:#fee2e2}.q2{background:#fef3c7}.q3{background:#e0f2fe}.q4{background:#dcfce7}
+.pin{display:inline-block;background:var(--a1);color:#fff;border-radius:99px;padding:4px 10px;margin:2px;font-size:.75rem;animation:pop .3s}
+svg text{font-family:'DM Sans'}
+.hov{cursor:pointer;transition:.2s}.hov:hover{filter:brightness(1.1);transform:scale(1.04);transform-box:fill-box;transform-origin:center}
+.big{font-size:3rem;font-weight:900;background:linear-gradient(135deg,var(--a1),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
+canvas.pc{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.tag{font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:99px;background:#dbeafe;color:var(--a1)}
+.ans{display:block;width:100%;text-align:left;padding:12px 16px;margin:6px 0;border-radius:12px;border:2px solid #cbd5e1;background:#fff;font:500 1rem 'DM Sans';cursor:pointer;transition:.2s}.ans:hover{border-color:var(--a1)}.ans.ok{background:#dcfce7;border-color:var(--ok)}.ans.no{background:#fee2e2;border-color:var(--no)}
+</style></head><body>
+<div id="prog"></div>
+<div class="mesh"><div class="blob" style="width:420px;height:420px;top:-100px;right:-80px;background:rgba(37,99,235,.14)"></div><div class="blob" style="width:320px;height:320px;bottom:-70px;left:-60px;background:rgba(20,184,166,.13)"></div><div class="blob" style="width:220px;height:220px;top:40%;left:20%;background:rgba(249,115,22,.1)"></div></div>
+<div class="deck">
+
+<!-- 1 -->
+<section class="slide active"><canvas class="pc"></canvas><div class="content center">
+<span class="badge reveal">♞ Strategy Academy · 13 interactive slides</span>
+<div class="reveal" style="margin:10px 0"><svg width="190" height="170" viewBox="0 0 200 180" style="animation:bob 3.5s ease-in-out infinite">
+<defs><linearGradient id="kg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#14b8a6"/></linearGradient></defs>
+<rect x="20" y="150" width="160" height="14" rx="7" fill="#0f172a"/>
+<path d="M60 150 C60 110 70 95 90 80 C75 78 62 70 58 58 L80 22 C85 14 95 12 104 16 L112 8 L118 22 C150 34 165 70 160 110 C158 125 156 140 158 150 Z" fill="url(#kg)"/>
+<circle cx="100" cy="38" r="4.5" fill="#fff"/><path d="M84 52 Q94 60 104 52" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg></div>
+<h1 class="reveal">Playing to Win</h1>
+<p class="reveal" style="max-width:720px;margin:0 auto;font-size:1.25rem">How Roger Martin and A.G. Lafley turn strategy into a set of choices — and how it connects to Rumelt's <em>Good Strategy Bad Strategy</em>, first-principles thinking and hypothesis building.</p>
+<p class="reveal" style="color:var(--mu);font-size:.9rem;margin-top:18px">Use ← → keys, swipe, or the buttons below. Click, flip and play with things.</p></div></section>
+
+<!-- 2 flip -->
+<section class="slide"><div class="content"><p class="lab reveal">The big idea</p><h2 class="reveal">Strategy is not a plan</h2>
+<p class="reveal">Click each card to flip it.</p>
+<div class="g3" style="margin-top:14px">
+<div class="flip reveal" onclick="this.classList.toggle('f')"><div class="fi"><div class="ff"><div style="font-size:2.6rem">📅</div><h3>A plan?</h3><p>Click to reveal</p></div><div class="fb"><h3>No</h3><p>Plans and budgets list activities. They don't say how you will win against competitors.</p></div></div></div>
+<div class="flip reveal" onclick="this.classList.toggle('f')"><div class="fi"><div class="ff"><div style="font-size:2.6rem">🌅</div><h3>A vision?</h3><p>Click to reveal</p></div><div class="fb"><h3>No</h3><p>A vision or mission is an aspiration. Strategy is the set of choices that makes it achievable.</p></div></div></div>
+<div class="flip reveal" onclick="this.classList.toggle('f')"><div class="fi"><div class="ff"><div style="font-size:2.6rem">♟️</div><h3>Then what?</h3><p>Click to reveal</p></div><div class="fb"><h3>Integrated choices</h3><p>A coordinated set of choices about where to play and how to win, which positions you to win.</p></div></div></div>
+</div><div class="card reveal" style="margin-top:20px"><b>Written by:</b> A.G. Lafley (former P&amp;G CEO) and Roger Martin (strategist, former Rotman dean), published 2013.</div></div></section>
+
+<!-- 3 cascade -->
+<section class="slide"><div class="content"><p class="lab reveal">The framework</p><h2 class="reveal">The strategy choice cascade</h2>
+<div class="g2f"><div id="casc" class="reveal"></div>
+<div class="card reveal" id="cpanel" style="min-height:300px"></div></div></div></section>
+
+<!-- 4 where/how -->
+<section class="slide"><div class="content"><p class="lab reveal">Two core choices</p><h2 class="reveal">Where to play × how to win</h2>
+<div class="g2"><div class="card reveal"><h3>🗺️ Where to play</h3><p>Pick the arenas. Tap to include or exclude — choosing means saying no.</p>
+<div id="wtp"></div><p id="wtpout" style="font-weight:700;color:var(--a1)"></p></div>
+<div class="card reveal"><h3>🏆 How to win</h3><p>Choose one generic route to advantage.</p>
+<span class="chip o2 on" data-h="cost">Cost leadership</span><span class="chip o3" data-h="diff">Differentiation</span>
+<div id="hwout" style="margin-top:10px"></div></div></div>
+<div class="card reveal" style="margin-top:18px" id="fit"></div></div></section>
+
+<!-- 5 capabilities -->
+<section class="slide"><div class="content"><p class="lab reveal">Making it real</p><h2 class="reveal">Capabilities &amp; management systems</h2>
+<div class="g2f"><div class="card reveal"><svg viewBox="0 0 420 330" width="100%" id="act">
+<g stroke="#94a3b8" stroke-width="2"><line x1="210" y1="165" x2="210" y2="50"/><line x1="210" y1="165" x2="75" y2="115"/><line x1="210" y1="165" x2="345" y2="115"/><line x1="210" y1="165" x2="105" y2="270"/><line x1="210" y1="165" x2="315" y2="270"/><line x1="210" y1="50" x2="345" y2="115"/><line x1="210" y1="50" x2="75" y2="115"/><line x1="105" y1="270" x2="315" y2="270"/></g>
+<g class="hov" data-i="0"><circle cx="210" cy="165" r="44" fill="#2563eb"/><text x="210" y="161" text-anchor="middle" fill="#fff" font-weight="700" font-size="13">Winning</text><text x="210" y="178" text-anchor="middle" fill="#fff" font-weight="700" font-size="13">choice</text></g>
+<g class="hov" data-i="1"><circle cx="210" cy="50" r="32" fill="#14b8a6"/><text x="210" y="55" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">Talent</text></g>
+<g class="hov" data-i="2"><circle cx="75" cy="115" r="32" fill="#14b8a6"/><text x="75" y="120" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">Process</text></g>
+<g class="hov" data-i="3"><circle cx="345" cy="115" r="32" fill="#14b8a6"/><text x="345" y="120" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">Data</text></g>
+<g class="hov" data-i="4"><circle cx="105" cy="270" r="32" fill="#f97316"/><text x="105" y="275" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">Measures</text></g>
+<g class="hov" data-i="5"><circle cx="315" cy="270" r="32" fill="#f97316"/><text x="315" y="275" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">Rewards</text></g></svg></div>
+<div class="card reveal" id="actp" style="min-height:220px"></div></div>
+<p class="reveal" style="margin-top:12px">Click a node. Advantage comes from activities that <b>reinforce each other</b>, so rivals can't copy one piece and get the whole.</p></div></section>
+
+<!-- 6 WWHTBT -->
+<section class="slide"><div class="content"><p class="lab reveal">Martin's test</p><h2 class="reveal">What would have to be true?</h2>
+<div class="g2"><div class="card reveal"><h3>1 · Your strategic option</h3><input type="text" id="opt" placeholder="e.g. Launch a premium telehealth service for over-60s">
+<h3>2 · Tick the conditions you can already evidence</h3><div id="wwhtbt"></div></div>
+<div class="card reveal"><h3>Confidence meter</h3><div class="bar"><i id="wbar"></i></div><p id="wtxt" style="margin-top:10px"></p>
+<div class="badge" id="wopt" style="margin-top:10px;display:none"></div><p style="color:var(--mu);font-size:.9rem;margin-top:16px">Unticked boxes are your riskiest assumptions. Test those first.</p></div></div></div></section>
+
+<!-- 7 Rumelt -->
+<section class="slide"><div class="content"><p class="lab reveal">Richard Rumelt · 2011</p><h2 class="reveal">Good Strategy Bad Strategy</h2>
+<div class="g2"><div class="card reveal"><h3>The kernel</h3>
+<div class="step on" data-k="0"><div class="n">1</div><div><b>Diagnosis</b></div></div><div class="step" data-k="1"><div class="n">2</div><div><b>Guiding policy</b></div></div><div class="step" data-k="2"><div class="n">3</div><div><b>Coherent actions</b></div></div>
+<p id="kp" style="margin-top:12px"></p></div>
+<div class="card reveal"><h3>🕵️ Spot the bad strategy</h3><p id="bsq" style="font-weight:700;font-size:1.1rem"></p>
+<button class="ans" data-v="g">✅ Good strategy</button><button class="ans" data-v="b">❌ Bad strategy</button><p id="bsf" style="min-height:48px"></p><div style="display:flex;justify-content:space-between;align-items:center"><span id="bsc" class="tag"></span><button class="btn alt" id="bsn">Next →</button></div></div></div></div></section>
+
+<!-- 8 compare -->
+<section class="slide"><div class="content"><p class="lab reveal">Connecting the books</p><h2 class="reveal">Where the two frameworks meet</h2>
+<div class="g2f"><div class="card reveal"><svg viewBox="0 0 440 280" width="100%">
+<g class="hov" data-c="m"><circle cx="165" cy="140" r="100" fill="#2563eb" fill-opacity=".35"/></g><g class="hov" data-c="r"><circle cx="275" cy="140" r="100" fill="#f97316" fill-opacity=".35"/></g>
+<g class="hov" data-c="o"><ellipse cx="220" cy="140" rx="38" ry="80" fill="#14b8a6" fill-opacity=".6"/></g>
+<text x="105" y="135" text-anchor="middle" font-weight="700" font-size="14" pointer-events="none">Martin</text><text x="105" y="153" text-anchor="middle" font-size="11" pointer-events="none">Playing to Win</text>
+<text x="335" y="135" text-anchor="middle" font-weight="700" font-size="14" pointer-events="none">Rumelt</text><text x="335" y="153" text-anchor="middle" font-size="11" pointer-events="none">Good Strategy</text>
+<text x="220" y="145" text-anchor="middle" font-weight="700" font-size="12" pointer-events="none">Shared</text></svg><p class="center" style="color:var(--mu)">Click a region</p></div>
+<div class="card reveal" id="cmp" style="min-height:220px"></div></div></div></section>
+
+<!-- 9 first principles -->
+<section class="slide"><div class="content"><p class="lab reveal">Thinking tool 1</p><h2 class="reveal">First principles thinking</h2>
+<div class="g2f"><div class="reveal"><svg viewBox="0 0 300 260" width="100%" style="max-width:300px;display:block;margin:auto">
+<rect x="20" y="220" width="260" height="20" rx="6" fill="#0f172a"/><g id="blocks"></g></svg>
+<p class="center" style="color:var(--mu)">Each click peels back an assumption</p></div>
+<div class="card reveal"><h3>Peel the assumption</h3><p style="color:var(--mu)">Starting claim:</p><p style="font-weight:700;font-size:1.15rem" id="fp0">"We need a bigger sales team to grow."</p>
+<div id="fpl"></div><button class="btn" id="fpb">Ask "why?" ↓</button> <button class="btn alt" id="fpr">Reset</button></div></div></div></section>
+
+<!-- 10 hypothesis -->
+<section class="slide"><div class="content"><p class="lab reveal">Thinking tool 2</p><h2 class="reveal">Hypothesis builder</h2>
+<div class="g2"><div class="card reveal"><label>If we…</label><input type="text" id="h1" value="focus on over-60s patients"><label>with…</label><input type="text" id="h2" value="a simple video-consult service"><label>then…</label><input type="text" id="h3" value="uptake will reach 20% in 6 months"><label>because…</label><input type="text" id="h4" value="they struggle to travel to clinics">
+<label>Cheapest test</label><select id="h5"><option>10 customer interviews</option><option>Landing-page demand test</option><option>8-week pilot with two sites</option><option>Analyse existing data</option></select>
+<div style="margin-top:8px;padding:14px;border-radius:14px;background:#eff6ff" id="hout"></div></div>
+<div class="card reveal"><h3>Prioritise assumptions</h3><p>Add an assumption, then click a quadrant to place it.</p><input type="text" id="aa" placeholder="e.g. Customers will pay a premium"><select id="ai"><option value="1">Where? (choose below)</option></select>
+<div class="quad" id="quad"><div class="q2" data-q="2">High impact · Low uncertainty<br><span class="slot"></span></div><div class="q1" data-q="1">High impact · High uncertainty<br><b>TEST FIRST</b><br><span class="slot"></span></div><div class="q4" data-q="4">Low impact · Low uncertainty<br><span class="slot"></span></div><div class="q3" data-q="3">Low impact · High uncertainty<br><span class="slot"></span></div></div></div></div></div></section>
+
+<!-- 11 workflow -->
+<section class="slide"><div class="content"><p class="lab reveal">Putting it together</p><h2 class="reveal">A strategy workflow</h2>
+<div class="card reveal"><svg viewBox="0 0 1000 150" width="100%" id="wf"></svg></div><div class="card reveal" id="wfp" style="margin-top:18px;min-height:110px"></div></div></section>
+
+<!-- 12 quiz -->
+<section class="slide"><div class="content"><p class="lab reveal">Check yourself</p><h2 class="reveal">Knowledge quiz</h2><div class="card reveal" id="qz"></div></div></section>
+
+<!-- 13 takeaway -->
+<section class="slide"><canvas class="pc"></canvas><div class="content center"><div style="font-size:5.5rem;animation:bob 3.5s infinite" class="reveal">🧭</div><h2 class="reveal" style="font-size:clamp(2.2rem,5vw,4rem)">Diagnose. Choose. Test. Act.</h2>
+<p class="reveal" style="max-width:720px;margin:0 auto;font-size:1.25rem">Use first principles to diagnose, Martin's cascade to make choices, hypotheses to test them, and coherent actions to deliver.</p>
+<div class="reveal" style="margin-top:22px"><span class="badge">Reflection: What is the one choice your organisation keeps avoiding?</span></div></div></section>
+</div>
+
+<div class="nav"><button class="nb" onclick="chg(-1)">‹</button><div class="dots" id="dots"></div><button class="nb" onclick="chg(1)">›</button><span class="cnt" id="cnt"></span></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let cur=0;const sl=$$('.slide');
+sl.forEach((_,i)=>{const d=document.createElement('div');d.className='dot';d.onclick=()=>go(i);$('#dots').appendChild(d)});
+function go(n){cur=(n+sl.length)%sl.length;sl.forEach((s,i)=>s.classList.toggle('active',i==cur));$$('.dot').forEach((d,i)=>d.classList.toggle('active',i==cur));
+$('#cnt').textContent=(cur+1)+' / '+sl.length;$('#prog').style.width=((cur+1)/sl.length*100)+'%';
+sl[cur].scrollTop=0;sl[cur].querySelectorAll('.reveal').forEach((e,i)=>{e.style.transition='none';e.style.opacity=0;e.style.transform='translateY(18px)';e.offsetHeight;e.style.transition=`all .45s ease ${i*.08}s`;e.style.opacity=1;e.style.transform='none'})}
+function chg(d){go(cur+d)}
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key=='ArrowRight'){chg(1)}if(e.key=='ArrowLeft'){chg(-1)}});
+let tx=0;document.addEventListener('touchstart',e=>tx=e.touches[0].clientX);document.addEventListener('touchend',e=>{const d=tx-e.changedTouches[0].clientX;if(Math.abs(d)>70)chg(d>0?1:-1)});
+
+// particles
+$$('canvas.pc').forEach(c=>{const x=c.getContext('2d');const r=()=>{c.width=c.offsetWidth;c.height=c.offsetHeight};r();let mx=-999,my=-999;
+c.parentNode.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY});
+const P=Array.from({length:50},()=>({x:Math.random()*c.width,y:Math.random()*c.height,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,s:Math.random()*2+1}));
+(function a(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{const dx=p.x-mx,dy=p.y-my,d=Math.hypot(dx,dy);if(d<130&&d>0){p.vx+=dx/d*.06;p.vy+=dy/d*.06}p.vx*=.985;p.vy*=.985;p.x=(p.x+p.vx+c.width)%c.width;p.y=(p.y+p.vy+c.height)%c.height;x.beginPath();x.arc(p.x,p.y,p.s,0,7);x.fillStyle='rgba(37,99,235,.3)';x.fill()});requestAnimationFrame(a)})()});
+
+// cascade
+const C=[['🏁','Winning aspiration','What is our purpose and what does winning look like?','Example: "Be the most trusted provider in our region."'],['🗺️','Where to play','Which markets, customers, channels and products?','Example: Focus on chronic-care patients; not walk-in services.'],['🏆','How to win','What gives a sustainable advantage there?','Example: Lowest-cost reliable service, or the best personalised experience.'],['🛠️','Core capabilities','What must we be great at to win that way?','Example: Data-driven care coordination; strong clinician network.'],['⚙️','Management systems','What structures, measures and routines sustain it?','Example: Metrics, incentives, governance and communication.']];
+C.forEach((c,i)=>{const d=document.createElement('div');d.className='step'+(i?'':' on');d.style.marginLeft=i*14+'px';d.innerHTML=`<div class="n">${i+1}</div><div><b>${c[1]}</b></div>`;d.onclick=()=>{$$('#casc .step').forEach(s=>s.classList.remove('on'));d.classList.add('on');cp(i)};$('#casc').appendChild(d)});
+function cp(i){const c=C[i];$('#cpanel').innerHTML=`<div style="font-size:3rem">${c[0]}</div><h3>${c[1]}</h3><p style="font-size:1.2rem">${c[2]}</p><p style="color:var(--a1);font-weight:700">${c[3]}</p><p style="color:var(--mu);font-size:.9rem">Choices cascade down, and learning flows back up. Revisit them iteratively.</p>`}cp(0);
+
+// where/how
+const W=['UK only','Europe','Online','Premium customers','Mass market','Rural areas'];let wsel=new Set(['UK only','Online']);
+function rw(){$('#wtp').innerHTML=W.map(w=>`<span class="chip ${wsel.has(w)?'on':''}" data-w="${w}">${w}</span>`).join('');$('#wtpout').textContent=wsel.size?`Playing in: ${[...wsel].join(' · ')}. Saying no to ${W.length-wsel.size} arenas.`:'Pick at least one arena.';rf()}
+$('#wtp').addEventListener('click',e=>{const w=e.target.dataset.w;if(!w)return;wsel.has(w)?wsel.delete(w):wsel.add(w);rw()});
+let hw='cost';$$('[data-h]').forEach(c=>c.onclick=()=>{hw=c.dataset.h;$$('[data-h]').forEach(x=>x.classList.toggle('on',x==c));rf()});
+function rf(){$('#hwout').innerHTML=hw=='cost'?'<p><b>Cost leadership:</b> deliver comparable value at a structurally lower cost. Needs scale and efficiency.</p>':'<p><b>Differentiation:</b> offer something customers value and will pay more for. Needs distinctiveness and insight.</p>';
+let f='';const mass=wsel.has('Mass market'),prem=wsel.has('Premium customers');
+if(!wsel.size)f='Choose where to play first.';else if(hw=='cost'&&prem&&!mass)f='<span class="bad">Tension:</span> cost leadership rarely suits a premium-only arena. Customers there pay for distinctiveness.';
+else if(hw=='diff'&&mass&&!prem)f='<span class="bad">Tension:</span> differentiation is hard in a pure mass market where customers compare mainly on price.';
+else if(wsel.size>=5)f='<span class="bad">Too broad:</span> playing everywhere is a sign of no choice made. Strategy means saying no.';
+else f='<span class="good">Coherent:</span> your arena and route to advantage reinforce each other.';
+$('#fit').innerHTML='<b>Fit check:</b> '+f}rw();
+
+// activity
+const A=[['Winning choice','The hub: your where-to-play / how-to-win choice. Every activity must serve it.'],['Talent','Hire and develop people who deliver your specific advantage, not generic skill.'],['Process','Design processes that make the advantage routine and repeatable.'],['Data','Capture the information you need to learn, adapt and personalise.'],['Measures','Measure what proves the strategy is working, not everything.'],['Rewards','Incentives must pull people toward the choice and away from old habits.']];
+$$('#act .hov').forEach(g=>g.onclick=()=>{const a=A[g.dataset.i];$('#actp').innerHTML=`<h3>${a[0]}</h3><p style="font-size:1.15rem">${a[1]}</p>`});$('#actp').innerHTML='<p>Click a node to explore.</p>';
+
+// WWHTBT
+const Wc={Customer:['Enough customers want this','They will pay what we need'],Capability:['We can build the capability','We can scale it'],Competitor:['Rivals cannot easily copy it','Rivals will not out-invest us'],Economics:['Unit economics work','Funding is secure']};
+$('#wwhtbt').innerHTML=Object.entries(Wc).map(([k,v])=>`<p class="lab" style="margin-top:8px">${k}</p>`+v.map(t=>`<label class="ck"><input type="checkbox"> ${t}</label>`).join('')).join('');
+function wu(){const b=$$('#wwhtbt input'),n=b.filter(x=>x.checked).length,p=n/b.length*100;$('#wbar').style.width=p+'%';
+$('#wtxt').innerHTML=p==100?'<span class="good">All conditions evidenced. Strong case.</span>':p>=50?'Half-way: test the unticked conditions before committing.':'Mostly assumptions. Design cheap tests before any big investment.';
+const o=$('#opt').value.trim(),w=$('#wopt');w.style.display=o?'inline-block':'none';w.textContent='Option: '+o}
+$('#wwhtbt').addEventListener('change',wu);$('#opt').oninput=wu;wu();
+
+// rumelt
+const K=['Diagnosis: simplify a complex situation by naming the critical challenge. Example: "Our margins fall because we compete on price in a commodity niche."','Guiding policy: the overall approach to deal with the challenge. Example: "Shift to specialist services where we can charge for expertise."','Coherent actions: coordinated steps that carry out the policy. Example: Retrain staff, retire low-margin lines, and reprice, all together.'];
+$$('[data-k]').forEach(s=>s.onclick=()=>{$$('[data-k]').forEach(x=>x.classList.toggle('on',x==s));$('#kp').textContent=K[s.dataset.k]});$('#kp').textContent=K[0];
+const B=[['"Our strategy is to be the best and exceed growth targets of 20% each year."','b','Bad: a goal, not a strategy. It has no diagnosis or approach (Rumelt: mistaking goals for strategy).'],['"We will win by focusing on one segment the competitors under-serve, and align hiring, pricing and product to it."','g','Good: names a choice and aligns coordinated actions.'],['"Our vision is to be a world-class, customer-centric, innovative leader."','b','Bad: fluff. Buzzwords hide the absence of real choices.'],['"Sales are falling because rivals bundle services we cannot. We will partner to match the bundle, and drop the products it undermines."','g','Good: clear diagnosis, guiding policy, and actions.']];let bi=0,bs=0,bd=0;
+function rb(){const b=B[bi];$('#bsq').textContent=b[0];$('#bsf').textContent='';$$('#bsq~.ans').forEach(a=>{a.className='ans';a.disabled=false});bd=0;$('#bsc').textContent='Score '+bs+' · Q'+(bi+1)+'/'+B.length}
+$$('#bsq~.ans').forEach(a=>a.onclick=()=>{if(bd)return;bd=1;const b=B[bi],ok=a.dataset.v==b[1];if(ok)bs++;a.classList.add(ok?'ok':'no');$('#bsf').innerHTML=(ok?'<span class="good">Correct. </span>':'<span class="bad">Not quite. </span>')+b[2];$('#bsc').textContent='Score '+bs+' · Q'+(bi+1)+'/'+B.length});
+$('#bsn').onclick=()=>{bi=(bi+1)%B.length;if(!bi)bs=0;rb()};rb();
+
+// compare
+const Cm={m:['Playing to Win','Five-question cascade; "where to play / how to win"; "what would have to be true?" for testing options; the strategist as a designer of choices.'],r:['Good Strategy Bad Strategy','The kernel (diagnosis, guiding policy, coherent actions); concentrating force on a pivotal objective; exposing fluff and goals-as-strategy.'],o:['Shared ground','Strategy = real choices. Both reject plans and slogans. Both start from the challenge, favour focus, and need coherence between choices and actions. Use Rumelt to diagnose; Martin to structure choices.']};
+$$('[data-c]').forEach(g=>g.onclick=()=>{const c=Cm[g.dataset.c];$('#cmp').innerHTML=`<h3>${c[0]}</h3><p style="font-size:1.1rem">${c[1]}</p>`});$('#cmp').innerHTML='<p>Click a circle or the overlap.</p>';
+
+// first principles
+const F=['Why? Because current leads come mainly from salespeople.','Why? Because customers only hear about us through direct calls.','Why? We assume buyers need a personal conversation to trust us.','First principle: buyers need confidence, not necessarily a call. Reviews, trials and referrals can build it.'];let fi=0;
+function fb(){$('#blocks').innerHTML=[0,1,2,3].slice(0,Math.max(0,4-fi)).map(i=>`<rect x="${60+i*10}" y="${190-i*40}" width="${180-i*20}" height="34" rx="8" fill="${['#2563eb','#3b82f6','#14b8a6','#2dd4bf'][i]}"/>`).join('')+(fi>=4?'<g style="animation:pop .5s"><circle cx="150" cy="170" r="32" fill="#f97316"/><text x="150" y="177" text-anchor="middle" font-size="24">💡</text></g>':'')}
+$('#fpb').onclick=()=>{if(fi>=F.length)return;const p=document.createElement('p');p.style.animation='pop .3s';p.innerHTML=(fi==F.length-1?'<b style="color:var(--ok)">':'')+F[fi]+(fi==F.length-1?'</b>':'');$('#fpl').appendChild(p);fi++;fb();if(fi>=F.length)$('#fpb').textContent='Done ✓'};
+$('#fpr').onclick=()=>{fi=0;$('#fpl').innerHTML='';$('#fpb').textContent='Ask "why?" ↓';fb()};fb();
+$('#fpb').textContent='Ask "why?" ↓';
+
+// hypothesis
+function hu(){const v=i=>$('#h'+i).value||'…';$('#hout').innerHTML=`<b>Hypothesis:</b> If we ${v(1)} with ${v(2)}, then ${v(3)}, because ${v(4)}.<br><b>Test:</b> ${$('#h5').value}.<br><span style="color:var(--mu);font-size:.85rem">Decide in advance: persevere, pivot or stop.</span>`}
+$$('#h1,#h2,#h3,#h4,#h5').forEach(e=>e.oninput=hu);hu();
+$('#ai').parentNode.removeChild($('#ai'));
+$$('#quad div').forEach(q=>q.onclick=()=>{const t=$('#aa').value.trim();if(!t)return;const s=document.createElement('span');s.className='pin';s.textContent=t;q.querySelector('.slot').appendChild(s);$('#aa').value=''});
+
+// workflow
+const WF=[['🔬','First principles','Understand real constraints, customer needs and economics.'],['🩺','Diagnosis','Name the critical challenge (Rumelt).'],['♟️','Options','Frame 2–3 where-to-play / how-to-win combinations.'],['🧪','Hypotheses','Ask what would have to be true; test the riskiest.'],['🚀','Coherent actions','Build capabilities and systems; review and iterate.']];
+$('#wf').innerHTML=WF.map((w,i)=>`<g class="hov" data-w="${i}"><rect x="${i*200+5}" y="25" width="170" height="100" rx="20" fill="${['#2563eb','#0ea5e9','#14b8a6','#f59e0b','#f97316'][i]}"/><text x="${i*200+90}" y="68" text-anchor="middle" font-size="30">${w[0]}</text><text x="${i*200+90}" y="102" text-anchor="middle" fill="#fff" font-weight="700" font-size="16">${w[1]}</text></g>`+(i<4?`<text x="${i*200+188}" y="82" font-size="26" fill="#64748b">›</text>`:'')).join('');
+$$('#wf .hov').forEach(g=>g.onclick=()=>{const w=WF[g.dataset.w];$('#wfp').innerHTML=`<h3>${w[0]} ${w[1]}</h3><p style="font-size:1.15rem">${w[2]}</p>`});$('#wfp').innerHTML='<p>Click a stage. The loop repeats: results from actions refine your first principles.</p>';
+
+// quiz
+const Q=[['In Playing to Win, strategy is…',['A detailed annual plan','An integrated set of choices','A vision statement','A budget'],1],['Which is NOT in Rumelt\'s kernel?',['Diagnosis','Guiding policy','Coherent actions','Stretch goals'],3],['"What would have to be true?" is used to…',['Set KPIs','Turn options into testable conditions','Write a mission','Allocate budget'],1],['First principles thinking reasons from…',['Competitor analogy','Best practice','Fundamental truths','Past performance'],2],['Which hypothesis is best?',['We will grow','If we target X with Y then Z because W, tested by a pilot','Customers like us','We need more budget'],1],['Which two generic routes to advantage does the book describe?',['Speed and size','Cost leadership and differentiation','Brand and price','Local and global'],1]];
+let qi=0,qs=0;function rq(){const z=$('#qz');if(qi>=Q.length){z.innerHTML=`<div class="center"><div class="big">${qs}/${Q.length}</div><h3>${qs>=5?'Excellent strategist! 🏆':qs>=3?'Good work 👍':'Worth another look 📘'}</h3><button class="btn" id="qr">Try again</button></div>`;$('#qr').onclick=()=>{qi=0;qs=0;rq()};return}
+const q=Q[qi];z.innerHTML=`<div class="bar" style="margin-bottom:14px"><i style="width:${qi/Q.length*100}%"></i></div><span class="tag">Question ${qi+1}/${Q.length}</span><h3 style="margin-top:10px">${q[0]}</h3>`+q[1].map((o,j)=>`<button class="ans" data-j="${j}">${o}</button>`).join('')+'<p id="qf"></p>';
+$$('#qz .ans').forEach(b=>b.onclick=()=>{if(b.parentNode.dataset.d)return;b.parentNode.dataset.d=1;const ok=+b.dataset.j==q[2];if(ok)qs++;b.classList.add(ok?'ok':'no');if(!ok)$$('#qz .ans')[q[2]].classList.add('ok');$('#qf').innerHTML=`<button class="btn" id="qn">${qi==Q.length-1?'See score':'Next →'}</button>`;$('#qn').onclick=()=>{qi++;rq()}})}rq();
+go(0);
+</script></body></html>
